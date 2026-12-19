@@ -154,3 +154,65 @@ def classification_metrics(predictions, labels) -> dict:
         "recall": recall,
         "f1": f1,
     }
+
+
+def ks_p_value(d_statistic: float, n_reference: int, n_current: int):
+    """Approximate two-sample KS p-value (asymptotic Kolmogorov law).
+
+    Uses the standard Marsaglia-Tsang-Wang style correction
+    lambda = (sqrt(Ne) + 0.12 + 0.11/sqrt(Ne)) * D with
+    Ne = n*m/(n+m), then p = 2 * sum_k (-1)^(k-1) exp(-2 k^2 lambda^2).
+
+    Caveats, stated plainly: this is the asymptotic approximation, it
+    assumes continuous distributions (ties make it approximate), and a
+    tiny p-value at large n does NOT mean the shift matters -- that is
+    why the monitor alerts on effect size (D itself) and reports the
+    p-value only as supporting evidence. Returns None for empty samples.
+    """
+    if n_reference <= 0 or n_current <= 0:
+        return None
+    if d_statistic <= 0:
+        return 1.0
+    n_eff = n_reference * n_current / (n_reference + n_current)
+    root = math.sqrt(n_eff)
+    lam = (root + 0.12 + 0.11 / root) * d_statistic
+    total = 0.0
+    for k in range(1, 101):
+        term = math.exp(-2.0 * (k * lam) ** 2)
+        total += term if k % 2 == 1 else -term
+        if term < 1e-12:
+            break
+    return min(1.0, max(0.0, 2.0 * total))
+
+
+PSI_CONFIDENCE_NOTE = (
+    "PSI has no closed-form confidence interval in this tool: it is a "
+    "binned effect size, and its sampling noise grows as bins get "
+    "sparse. Treat PSI from windows below the sample-size floor as "
+    "indicative only, prefer corroboration from KS/KL, and re-check "
+    "with a larger window before acting."
+)
+
+
+def sample_size_warnings(n_reference: int, n_current: int, bins: int = 10,
+                         min_rows: int = 100) -> list:
+    """Warnings when windows are too small to trust drift scores.
+
+    Rules of thumb, documented rather than hidden: below ``min_rows``
+    either window is noisy for any drift metric; PSI additionally
+    wants roughly >= 10 expected rows per bin in each window, so
+    n < 10*bins makes individual bin proportions unstable.
+    """
+    warnings = []
+    for name, n in (("reference", n_reference), ("current", n_current)):
+        if n == 0:
+            warnings.append(f"{name} window is empty; drift scores are meaningless.")
+        elif n < min_rows:
+            warnings.append(
+                f"{name} window has only {n} rows (< {min_rows}); "
+                "drift scores are noisy -- collect more data before acting.")
+        if 0 < n < 10 * bins:
+            warnings.append(
+                f"{name} window ({n} rows) gives < 10 expected rows per "
+                f"PSI bin at bins={bins}; consider fewer bins or a larger window.")
+    return warnings

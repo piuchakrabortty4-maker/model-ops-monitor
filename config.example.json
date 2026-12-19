@@ -1,6 +1,16 @@
 {
     "bins": 10,
     "label_column": "label",
+    "min_sample_rows": 100,
+    "min_slice_n": 30,
+    "page_hinkley": {
+        "delta": 0.005,
+        "threshold": 5.0
+    },
+    "cusum": {
+        "slack": 0.05,
+        "threshold": 5.0
+    },
     "performance_windows": 4,
     "prediction_column": "prediction",
     "ranges": {
@@ -9,9 +19,14 @@
             90
         ]
     },
+    "slice_column": "channel",
+    "sliding_window_size": 100,
+    "sliding_window_step": 50,
     "thresholds": {
         "accuracy_drop_alert": 0.1,
         "accuracy_drop_warn": 0.05,
+        "correlation_shift_alert": 0.4,
+        "correlation_shift_warn": 0.2,
         "kl_alert": 0.5,
         "kl_warn": 0.1,
         "ks_alert": 0.2,
@@ -20,8 +35,12 @@
         "missing_rate_warn": 0.05,
         "out_of_range_alert": 0.2,
         "out_of_range_warn": 0.05,
+        "positive_rate_ratio_alert": 0.6,
+        "positive_rate_ratio_warn": 0.8,
         "psi_alert": 0.25,
-        "psi_warn": 0.1
+        "psi_warn": 0.1,
+        "slice_accuracy_gap_alert": 0.2,
+        "slice_accuracy_gap_warn": 0.1
     },
     "timestamp_column": "timestamp"
 }

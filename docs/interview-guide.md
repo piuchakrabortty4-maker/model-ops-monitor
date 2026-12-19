@@ -16,12 +16,18 @@ explainable because you can derive it.
 > Python, no libraries, that compares a baseline window of prediction
 > logs against the current window. It computes PSI, KL divergence and
 > the KS statistic per feature and for the predictions themselves,
-> checks data quality — missing values, schema drift, out-of-range
-> values — and tracks accuracy decay when labels arrive. Alerts are
-> deterministic thresholds, and it emits Markdown for humans and JSON
-> for automation. It's a learning project on sample data, deliberately
+> checks whether feature *relationships* broke via correlation-matrix
+> shift, checks data quality — missing values, schema drift,
+> out-of-range values — and when labels arrive it tracks accuracy
+> decay, runs Page-Hinkley and CUSUM change detectors over the error
+> stream to localise when performance started slipping, and breaks
+> metrics down by slice so one collapsing segment can't hide inside a
+> healthy average. Alerts are deterministic thresholds with
+> deduplication and escalation, and it emits Markdown for humans, JSON
+> and a webhook-ready payload for automation, plus a small HTTP API.
+> It's a learning project on sample data, deliberately
 > dependency-free so I had to implement the statistics myself and can
-> explain every number. 31 unit tests, CI on GitHub Actions."
+> explain every number. 56 unit tests."
 
 ## Architecture talking points
 
@@ -49,7 +55,36 @@ explainable because you can derive it.
   tests flag trivial shifts. Effect-size thresholds answer "big enough
   to act on?", are reproducible, and an on-call engineer can reason
   about them at 3 a.m. — same philosophy as alert thresholds in
-  infrastructure monitoring.
+  infrastructure monitoring. The advanced version adds the approximate
+  KS p-value and sample-size warnings as *supporting evidence* in the
+  report, but alerts still fire on effect size. That distinction —
+  statistical significance vs operational significance — is a great
+  interview talking point; the sample data has prediction drift with
+  p ≈ 0.0001 at KS 0.14, which should not page anyone.
+- **Multivariate drift via correlation shift:** univariate checks miss
+  broken relationships. Comparing correlation matrices (per-pair Δr,
+  Frobenius norm) is dependency-free and every alert names the pair —
+  in the sample, income↔tenure goes 0.61 → 0.01. Know the limit:
+  linear only; a domain classifier would catch non-linear joint
+  shifts but is opaque and needs an ML stack.
+- **Concept drift as change detection:** Page-Hinkley (adapts to the
+  running error mean) and one-sided CUSUM (calibrated to a baseline
+  error rate), both hand-implemented on the time-ordered error stream.
+  They localise *when* decay started (sample: rows 159 / 230 of 500),
+  which disjoint accuracy windows cannot. Two detectors with different
+  trade-offs corroborating each other beats one clever detector.
+- **Slice/fairness analysis:** per-slice accuracy and positive-rate,
+  accuracy-gap and four-fifths-ratio disparity flags, slices under
+  n=30 excluded from the math. Framing matters: it is a flag to
+  investigate, not a fairness verdict — base rates and label bias
+  need human judgement.
+- **Alert hygiene:** deduplication (PSI+KL+KS on one feature = one
+  incident), escalation for warning clusters (≥3 on one subject) and
+  persistence across runs, reasons recorded on the alert. Webhook
+  payload is a documented, tested format — deliberately not sent;
+  delivery/secrets/retries are deployment concerns. Same honesty for
+  the stdlib HTTP API (`/health`, `/check`): no auth/TLS, localhost
+  default.
 - **Stdlib only:** forcing function for learning; also zero install
   friction. Know the cost: no vectorisation, batch-scale only.
 - **Testing:** metrics verified against hand-computed values (e.g. PSI
@@ -86,12 +121,51 @@ impact may need watching, not retraining. Then segment: which feature,
 which slice, since when. Retrain/recalibrate/rollback is a decision
 with owners, not an automatic trigger.
 
-**"Concept drift vs data drift?"**
-Data (covariate) drift: P(X) changes — this tool detects it directly.
-Concept drift: P(y|X) changes — invisible without labels; that's why
-performance tracking exists alongside. Prediction drift is a useful
-middle signal. Honest limit: without labels you cannot prove concept
-drift, only suspect it.
+"Concept drift vs data drift?"**
+Data (covariate) drift: P(X) changes — this tool detects it directly,
+including joint changes via correlation shift. Concept drift: P(y|X)
+changes — invisible without labels; that's why the error-stream
+change detectors exist alongside. Prediction drift is a useful middle
+signal. Honest limit: without labels you cannot prove concept drift,
+only suspect it.
+
+**"How do Page-Hinkley and CUSUM differ?"**
+Both accumulate evidence that the error rate rose. Page-Hinkley
+tracks cumulative deviation from the running mean minus a slack
+delta, alarming when it climbs a threshold above its minimum — it
+self-calibrates as the stream evolves. CUSUM accumulates excess error
+above a fixed target (here, the first quarter's error rate) plus
+slack, resetting at zero. PH adapts but can be slower after a long
+stable stretch; CUSUM is simpler to reason about but only as good as
+its target. Thresholds trade detection delay against false alarms —
+in production you'd calibrate them on historical error streams, which
+I state plainly as not done here.
+
+**"Isn't a p-value more rigorous than a PSI threshold?"**
+They answer different questions. The p-value asks "could this shift be
+chance?" — at n=500 almost nothing is chance, so it fires on shifts
+too small to matter. PSI/KS magnitude asks "is it big enough to act
+on?" The report shows both, plus sample-size warnings for the
+opposite failure (small windows where PSI itself is noise — PSI has
+no closed-form confidence interval, and the report says so instead of
+faking precision). Alerting on effect size, evidencing with
+significance, is the defensible operational choice.
+
+**"How do you avoid alert fatigue?"**
+Deduplicate same metric+subject, keep worst severity, count
+occurrences. Escalate only on accumulation: ≥3 distinct warnings on
+one subject, or a warning persisting from the previous run — weak
+signals that cluster or refuse to go away. Every escalation records
+its reason. That's directly borrowed from infrastructure alerting,
+which is the honest bridge from my ops background.
+
+**"Your fairness check — is that real fairness auditing?"**
+No, and I say so. It's slice disparity flagging: accuracy gap and
+positive-rate ratio across a categorical slice, small slices excluded.
+It makes a collapsing segment visible (sample: branch channel at 0.50
+accuracy vs mobile 0.78). A real audit needs protected-attribute
+governance, label-bias analysis and causal thinking that a log
+monitor cannot do.
 
 **"Why not just use Evidently / WhyLogs?"**
 In production, I would — battle-tested, richer tests, integrations.
@@ -105,25 +179,30 @@ separating "pipeline broken" from "world changed", JSON output as the
 automation integration point, CI on every push, runbook-style report
 structure. Monitoring is monitoring; the failure modes are new.
 
-**"What are the limitations?"** (Volunteer these before being asked.)
-Batch only; univariate drift; no fairness/slice analysis; thresholds
-uncalibrated; sample data only; in-memory, so very large logs need
-chunking/aggregation. Naming limits precisely signals seniority.
+"What are the limitations?"** (Volunteer these before being asked.)
+Batch only; multivariate drift is linear-correlation only, no
+embedding drift; slice flags are not a fairness audit; detector and
+alert thresholds are defaults, not calibrated false-alarm rates;
+webhook payload is format-only, HTTP API has no auth/TLS; sample data
+only; in-memory, so very large logs need chunking/aggregation. Naming
+limits precisely signals seniority.
 
 ## What I'd do differently at scale
 
 - **Streaming/aggregated sketches:** maintain binned histograms and
   quantile sketches (e.g. t-digest) per feature instead of raw rows;
   PSI/KL/KS approximations from sketches, constant memory.
-- **Scheduled runs + alert delivery:** cron/Airflow per model, alerts
-  to Slack/PagerDuty with deduplication, suppression windows and
-  escalation — the JSON report becomes the event payload.
-- **Slice-level monitoring:** drift and performance per segment
-  (channel, region, cohort) and fairness metrics, since aggregate
-  stability can hide a broken slice.
-- **Multivariate drift:** correlation-structure checks or a
-  domain-classifier (train a model to distinguish reference from
-  current; AUC ≫ 0.5 means drift) to catch joint-distribution shifts.
+- **Scheduled runs + alert delivery:** cron/Airflow per model; the
+  webhook payload format, dedup and escalation already exist — what
+  scale adds is delivery, suppression windows, on-call routing and
+  secrets management.
+- **Slice-level drift, not just slice performance:** per-segment
+  PSI/KS as well as accuracy, since aggregate stability can hide a
+  drifting slice before it becomes a performance problem.
+- **Multivariate drift beyond correlation:** a domain classifier
+  (train a model to distinguish reference from current; AUC ≫ 0.5
+  means drift) or MMD tests to catch non-linear joint shifts that
+  correlation difference misses.
 - **Label-delay handling:** join predictions to outcomes by ID as
   labels trickle in; report performance with coverage ("accuracy on
   the 40% labelled so far") to avoid biased early reads.

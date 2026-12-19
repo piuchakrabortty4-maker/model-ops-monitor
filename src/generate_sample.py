@@ -4,8 +4,22 @@ The reference window is a stable population; the current window is
 deliberately shifted (older, lower income, more transactions, channel
 mix change, higher positive-prediction rate, some missing incomes,
 a few out-of-range ages, and labels that agree with predictions less
-often, i.e. performance decay). Sample data only -- invented numbers,
-no real customers, no employer data.
+often, i.e. performance decay). Three subtler failures are injected
+too, for the advanced checks:
+
+- multivariate drift: in the reference window income rises with
+  tenure (r ~ 0.65); in the current window that relationship is gone
+  (income drawn independently), so the correlation structure shifts
+  even beyond the univariate shifts;
+- concept drift over time: the current window's label-flip rate grows
+  gradually from ~8% to ~38%, so sliding-window accuracy decays and
+  the Page-Hinkley / CUSUM detectors fire part-way through;
+- slice disparity: the small "branch" channel slice degrades much
+  faster than web/mobile, so slice analysis flags an accuracy gap
+  that the aggregate number understates.
+
+Sample data only -- invented numbers, no real customers, no employer
+data.
 
 Usage:
     python -m src.generate_sample --output-dir data
@@ -33,15 +47,22 @@ def _window(rng: random.Random, start: datetime, n: int, drifted: bool):
             age = _clip(rng.gauss(47, 11), 18, 90)
             if rng.random() < 0.02:            # out-of-range ages creep in
                 age = rng.uniform(95, 105)
-            income = None if rng.random() < 0.08 else _clip(rng.gauss(52, 14), 12, 140)
             tenure = _clip(rng.gauss(28, 16), 0, 120)
+            # Income no longer rises with tenure: correlation breaks.
+            income = None if rng.random() < 0.08 else _clip(rng.gauss(52, 14), 12, 140)
             transactions = _clip(rng.gauss(31, 9), 0, 80)
             channel = rng.choices(["web", "mobile", "branch"], [0.25, 0.65, 0.10])[0]
-            positive_rate, label_flip = 0.38, 0.22
+            positive_rate = 0.38
+            # Concept drift: agreement decays gradually through the window,
+            # and the branch slice decays fastest (slice disparity).
+            label_flip = 0.08 + 0.30 * (i / max(1, n - 1))
+            if channel == "branch":
+                label_flip = min(0.55, label_flip + 0.18)
         else:
             age = _clip(rng.gauss(38, 10), 18, 80)
-            income = _clip(rng.gauss(65, 15), 15, 140)
             tenure = _clip(rng.gauss(36, 18), 0, 120)
+            # Income rises with tenure in the healthy population.
+            income = _clip(47 + 0.5 * tenure + rng.gauss(0, 10), 15, 140)
             transactions = _clip(rng.gauss(22, 7), 0, 60)
             channel = rng.choices(["web", "mobile", "branch"], [0.45, 0.40, 0.15])[0]
             positive_rate, label_flip = 0.22, 0.08

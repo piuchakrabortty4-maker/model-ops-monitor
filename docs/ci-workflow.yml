@@ -1,0 +1,29 @@
+# Copy of .github/workflows/tests.yml, kept in docs/ because the
+# publishing integration used for this repo cannot push workflow files.
+# To enable CI, copy this file to .github/workflows/tests.yml.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unittest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Smoke-test the CLI on sample data
+        run: |
+          python -m src.generate_sample --output-dir data
+          python -m src.monitor check --reference data/reference.csv \
+            --current data/current.csv --config config.example.json \
+            --format json --output /tmp/report.json \
+            --alert-payload /tmp/payload.json

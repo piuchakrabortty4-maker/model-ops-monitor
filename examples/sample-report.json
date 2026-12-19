@@ -4,35 +4,133 @@
   "prediction_column": "prediction",
   "feature_drift": {
     "age": {
-      "psi": 0.786444,
-      "kl_divergence": 0.407637,
-      "ks_statistic": 0.34
+      "psi": 0.67039,
+      "kl_divergence": 0.347768,
+      "ks_statistic": 0.314,
+      "ks_p_value_approx": 0.0,
+      "n_reference": 500,
+      "n_current": 500
     },
     "income_k": {
-      "psi": 0.943499,
-      "kl_divergence": 0.39649,
-      "ks_statistic": 0.382665
+      "psi": 0.939969,
+      "kl_divergence": 0.442283,
+      "ks_statistic": 0.382835,
+      "ks_p_value_approx": 0.0,
+      "n_reference": 500,
+      "n_current": 455
     },
     "tenure_months": {
-      "psi": 0.38291,
-      "kl_divergence": 0.161024,
-      "ks_statistic": 0.228
+      "psi": 0.327537,
+      "kl_divergence": 0.144546,
+      "ks_statistic": 0.24,
+      "ks_p_value_approx": 0.0,
+      "n_reference": 500,
+      "n_current": 500
     },
     "transactions_30d": {
-      "psi": 1.250792,
-      "kl_divergence": 0.676551,
-      "ks_statistic": 0.446
+      "psi": 1.310653,
+      "kl_divergence": 0.714628,
+      "ks_statistic": 0.468,
+      "ks_p_value_approx": 0.0,
+      "n_reference": 500,
+      "n_current": 500
     },
     "channel": {
-      "psi": 0.340817,
-      "kl_divergence": 0.166171,
-      "ks_statistic": 0.0
+      "psi": 0.394045,
+      "kl_divergence": 0.191556,
+      "ks_statistic": 0.0,
+      "ks_p_value_approx": null,
+      "n_reference": 500,
+      "n_current": 500
     }
   },
   "prediction_drift": {
-    "psi": 0.07832,
-    "kl_divergence": 0.04074,
-    "ks_statistic": 0.128
+    "psi": 0.092838,
+    "kl_divergence": 0.048391,
+    "ks_statistic": 0.14,
+    "ks_p_value_approx": 9.5e-05,
+    "n_reference": 500,
+    "n_current": 500
+  },
+  "multivariate_drift": {
+    "numeric_features": [
+      "age",
+      "income_k",
+      "tenure_months",
+      "transactions_30d"
+    ],
+    "pairs": [
+      {
+        "pair": "income_k~tenure_months",
+        "features": [
+          "income_k",
+          "tenure_months"
+        ],
+        "reference_correlation": 0.611848,
+        "current_correlation": 0.00648,
+        "shift": -0.605368,
+        "abs_shift": 0.605368
+      },
+      {
+        "pair": "age~income_k",
+        "features": [
+          "age",
+          "income_k"
+        ],
+        "reference_correlation": 0.075434,
+        "current_correlation": -0.08742,
+        "shift": -0.162854,
+        "abs_shift": 0.162854
+      },
+      {
+        "pair": "age~tenure_months",
+        "features": [
+          "age",
+          "tenure_months"
+        ],
+        "reference_correlation": 0.038855,
+        "current_correlation": -0.064125,
+        "shift": -0.10298,
+        "abs_shift": 0.10298
+      },
+      {
+        "pair": "age~transactions_30d",
+        "features": [
+          "age",
+          "transactions_30d"
+        ],
+        "reference_correlation": -0.027457,
+        "current_correlation": 0.040119,
+        "shift": 0.067577,
+        "abs_shift": 0.067577
+      },
+      {
+        "pair": "tenure_months~transactions_30d",
+        "features": [
+          "tenure_months",
+          "transactions_30d"
+        ],
+        "reference_correlation": 0.014497,
+        "current_correlation": 0.070547,
+        "shift": 0.05605,
+        "abs_shift": 0.05605
+      },
+      {
+        "pair": "income_k~transactions_30d",
+        "features": [
+          "income_k",
+          "transactions_30d"
+        ],
+        "reference_correlation": 0.042925,
+        "current_correlation": 0.01684,
+        "shift": -0.026085,
+        "abs_shift": 0.026085
+      }
+    ],
+    "skipped_pairs": [],
+    "max_abs_shift": 0.605368,
+    "mean_abs_shift": 0.170152,
+    "frobenius_norm": 0.907728
   },
   "data_quality": {
     "missing_rates_reference": {
@@ -48,7 +146,7 @@
     "missing_rates_current": {
       "timestamp": 0.0,
       "age": 0.0,
-      "income_k": 0.086,
+      "income_k": 0.09,
       "tenure_months": 0.0,
       "transactions_30d": 0.0,
       "channel": 0.0,
@@ -62,19 +160,19 @@
     },
     "out_of_range": {
       "age": {
-        "rate": 0.024,
-        "count": 12,
+        "rate": 0.012,
+        "count": 6,
         "allowed_range": [
           18,
           90
         ]
       },
       "income_k": {
-        "rate": 0.0262582056892779,
-        "count": 12,
+        "rate": 0.03956043956043956,
+        "count": 18,
         "allowed_range": [
-          26.2,
-          107.5
+          28.3,
+          107.0
         ]
       },
       "tenure_months": {
@@ -82,12 +180,12 @@
         "count": 0,
         "allowed_range": [
           0,
-          96
+          87
         ]
       },
       "transactions_30d": {
-        "rate": 0.036,
-        "count": 18,
+        "rate": 0.026,
+        "count": 13,
         "allowed_range": [
           0,
           48
@@ -121,10 +219,10 @@
     },
     "current": {
       "n": 500,
-      "accuracy": 0.754,
-      "precision": 0.75,
-      "recall": 0.64186,
-      "f1": 0.691729
+      "accuracy": 0.734,
+      "precision": 0.694737,
+      "recall": 0.637681,
+      "f1": 0.664987
     },
     "current_windows": [
       {
@@ -132,42 +230,255 @@
         "start": "2026-12-01T00:00:00",
         "end": "2026-12-03T14:00:00",
         "n": 125,
-        "accuracy": 0.768,
-        "precision": 0.823529,
-        "recall": 0.677419,
-        "f1": 0.743363
+        "accuracy": 0.872,
+        "precision": 0.847826,
+        "recall": 0.8125,
+        "f1": 0.829787
       },
       {
         "window": 2,
         "start": "2026-12-03T14:30:00",
         "end": "2026-12-06T04:30:00",
         "n": 125,
-        "accuracy": 0.768,
-        "precision": 0.77551,
-        "recall": 0.678571,
-        "f1": 0.72381
+        "accuracy": 0.776,
+        "precision": 0.75,
+        "recall": 0.722222,
+        "f1": 0.735849
       },
       {
         "window": 3,
         "start": "2026-12-06T05:00:00",
         "end": "2026-12-08T19:00:00",
         "n": 125,
-        "accuracy": 0.688,
-        "precision": 0.702703,
-        "recall": 0.481481,
-        "f1": 0.571429
+        "accuracy": 0.704,
+        "precision": 0.609756,
+        "recall": 0.543478,
+        "f1": 0.574713
       },
       {
         "window": 4,
         "start": "2026-12-08T19:30:00",
         "end": "2026-12-11T09:30:00",
         "n": 125,
-        "accuracy": 0.792,
-        "precision": 0.680851,
-        "recall": 0.744186,
-        "f1": 0.711111
+        "accuracy": 0.584,
+        "precision": 0.568627,
+        "recall": 0.491525,
+        "f1": 0.527273
       }
     ]
+  },
+  "concept_drift": {
+    "labelled_rows": 500,
+    "overall_error_rate": 0.266,
+    "sliding_windows": [
+      {
+        "start_index": 0,
+        "start": "2026-12-01T00:00:00",
+        "end": "2026-12-03T01:30:00",
+        "n": 100,
+        "accuracy": 0.87,
+        "precision": 0.833333,
+        "recall": 0.810811,
+        "f1": 0.821918
+      },
+      {
+        "start_index": 50,
+        "start": "2026-12-02T01:00:00",
+        "end": "2026-12-04T02:30:00",
+        "n": 100,
+        "accuracy": 0.85,
+        "precision": 0.826087,
+        "recall": 0.844444,
+        "f1": 0.835165
+      },
+      {
+        "start_index": 100,
+        "start": "2026-12-03T02:00:00",
+        "end": "2026-12-05T03:30:00",
+        "n": 100,
+        "accuracy": 0.86,
+        "precision": 0.875,
+        "recall": 0.795455,
+        "f1": 0.833333
+      },
+      {
+        "start_index": 150,
+        "start": "2026-12-04T03:00:00",
+        "end": "2026-12-06T04:30:00",
+        "n": 100,
+        "accuracy": 0.76,
+        "precision": 0.74359,
+        "recall": 0.674419,
+        "f1": 0.707317
+      },
+      {
+        "start_index": 200,
+        "start": "2026-12-05T04:00:00",
+        "end": "2026-12-07T05:30:00",
+        "n": 100,
+        "accuracy": 0.66,
+        "precision": 0.567568,
+        "recall": 0.538462,
+        "f1": 0.552632
+      },
+      {
+        "start_index": 250,
+        "start": "2026-12-06T05:00:00",
+        "end": "2026-12-08T06:30:00",
+        "n": 100,
+        "accuracy": 0.7,
+        "precision": 0.6,
+        "recall": 0.567568,
+        "f1": 0.583333
+      },
+      {
+        "start_index": 300,
+        "start": "2026-12-07T06:00:00",
+        "end": "2026-12-09T07:30:00",
+        "n": 100,
+        "accuracy": 0.73,
+        "precision": 0.621622,
+        "recall": 0.638889,
+        "f1": 0.630137
+      },
+      {
+        "start_index": 350,
+        "start": "2026-12-08T07:00:00",
+        "end": "2026-12-10T08:30:00",
+        "n": 100,
+        "accuracy": 0.64,
+        "precision": 0.555556,
+        "recall": 0.5,
+        "f1": 0.526316
+      },
+      {
+        "start_index": 400,
+        "start": "2026-12-09T08:00:00",
+        "end": "2026-12-11T09:30:00",
+        "n": 100,
+        "accuracy": 0.55,
+        "precision": 0.575,
+        "recall": 0.45098,
+        "f1": 0.505495
+      }
+    ],
+    "page_hinkley": {
+      "detected": true,
+      "alarm_index": 159,
+      "statistic": 45.37336,
+      "threshold": 5.0,
+      "delta": 0.005,
+      "n": 500,
+      "mean_error_before": 0.15,
+      "mean_error_after": 0.320588
+    },
+    "cusum": {
+      "detected": true,
+      "alarm_index": 230,
+      "statistic": 53.49,
+      "threshold": 5.0,
+      "target": 0.128,
+      "slack": 0.05,
+      "n": 500
+    },
+    "detected": true
+  },
+  "fairness": {
+    "slice_column": "channel",
+    "min_slice_n": 30,
+    "slices_current": {
+      "branch": {
+        "n": 38,
+        "share": 0.076,
+        "positive_prediction_rate": 0.421053,
+        "accuracy": 0.5,
+        "precision": 0.25,
+        "recall": 0.363636,
+        "f1": 0.296296,
+        "labelled_n": 38
+      },
+      "mobile": {
+        "n": 357,
+        "share": 0.714,
+        "positive_prediction_rate": 0.414566,
+        "accuracy": 0.781513,
+        "precision": 0.777027,
+        "recall": 0.71875,
+        "f1": 0.746753,
+        "labelled_n": 357
+      },
+      "web": {
+        "n": 105,
+        "share": 0.21,
+        "positive_prediction_rate": 0.247619,
+        "accuracy": 0.657143,
+        "precision": 0.5,
+        "recall": 0.361111,
+        "f1": 0.419355,
+        "labelled_n": 105
+      }
+    },
+    "slices_reference": {
+      "branch": {
+        "n": 76,
+        "share": 0.152,
+        "positive_prediction_rate": 0.236842,
+        "accuracy": 0.921053,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.857143,
+        "labelled_n": 76
+      },
+      "mobile": {
+        "n": 204,
+        "share": 0.408,
+        "positive_prediction_rate": 0.230392,
+        "accuracy": 0.926471,
+        "precision": 0.957447,
+        "recall": 0.775862,
+        "f1": 0.857143,
+        "labelled_n": 204
+      },
+      "web": {
+        "n": 220,
+        "share": 0.44,
+        "positive_prediction_rate": 0.25,
+        "accuracy": 0.945455,
+        "precision": 0.981818,
+        "recall": 0.830769,
+        "f1": 0.9,
+        "labelled_n": 220
+      }
+    },
+    "disparity_current": {
+      "accuracy_gap": 0.281513,
+      "worst_slice": "branch",
+      "best_slice": "mobile",
+      "positive_rate_ratio": 0.588095,
+      "eligible_slices": [
+        "branch",
+        "mobile",
+        "web"
+      ]
+    },
+    "disparity_reference": {
+      "accuracy_gap": 0.024402,
+      "worst_slice": "branch",
+      "best_slice": "web",
+      "positive_rate_ratio": 0.921568,
+      "eligible_slices": [
+        "branch",
+        "mobile",
+        "web"
+      ]
+    },
+    "small_slices": [],
+    "note": "Disparities use slices with n >= min_slice_n only. A flag is a prompt to investigate, not proof of bias."
+  },
+  "statistical_notes": {
+    "sample_size_warnings": [],
+    "psi_confidence_note": "PSI has no closed-form confidence interval in this tool: it is a binned effect size, and its sampling noise grows as bins get sparse. Treat PSI from windows below the sample-size floor as indicative only, prefer corroboration from KS/KL, and re-check with a larger window before acting.",
+    "ks_p_value_note": "ks_p_value_approx is the asymptotic Kolmogorov approximation; alerts use the KS effect size, not the p-value."
   },
   "thresholds": {
     "psi_warn": 0.1,
@@ -181,149 +492,209 @@
     "out_of_range_warn": 0.05,
     "out_of_range_alert": 0.2,
     "accuracy_drop_warn": 0.05,
-    "accuracy_drop_alert": 0.1
+    "accuracy_drop_alert": 0.1,
+    "correlation_shift_warn": 0.2,
+    "correlation_shift_alert": 0.4,
+    "slice_accuracy_gap_warn": 0.1,
+    "slice_accuracy_gap_alert": 0.2,
+    "positive_rate_ratio_warn": 0.8,
+    "positive_rate_ratio_alert": 0.6
   },
   "alerts": [
     {
       "severity": "ALERT",
       "metric": "ks_statistic",
       "subject": "age",
-      "value": 0.34,
+      "value": 0.314,
       "threshold": 0.2,
-      "message": "age: ks_statistic = 0.3400 (alert threshold 0.2)"
+      "message": "age: ks_statistic = 0.3140 (alert threshold 0.2)",
+      "occurrences": 1
     },
     {
       "severity": "ALERT",
       "metric": "psi",
       "subject": "age",
-      "value": 0.786444,
+      "value": 0.67039,
       "threshold": 0.25,
-      "message": "age: psi = 0.7864 (alert threshold 0.25)"
+      "message": "age: psi = 0.6704 (alert threshold 0.25)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "positive_rate_ratio",
+      "subject": "channel",
+      "value": 0.588095,
+      "threshold": 0.6,
+      "message": "channel: positive_rate_ratio = 0.5881 (alert threshold 0.6, lower is worse)",
+      "occurrences": 1
     },
     {
       "severity": "ALERT",
       "metric": "psi",
       "subject": "channel",
-      "value": 0.340817,
+      "value": 0.394045,
       "threshold": 0.25,
-      "message": "channel: psi = 0.3408 (alert threshold 0.25)"
+      "message": "channel: psi = 0.3940 (alert threshold 0.25)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "slice_accuracy_gap",
+      "subject": "channel=branch",
+      "value": 0.281513,
+      "threshold": 0.2,
+      "message": "channel=branch: slice_accuracy_gap = 0.2815 (alert threshold 0.2)",
+      "occurrences": 1
     },
     {
       "severity": "ALERT",
       "metric": "ks_statistic",
       "subject": "income_k",
-      "value": 0.382665,
+      "value": 0.382835,
       "threshold": 0.2,
-      "message": "income_k: ks_statistic = 0.3827 (alert threshold 0.2)"
+      "message": "income_k: ks_statistic = 0.3828 (alert threshold 0.2)",
+      "occurrences": 1
     },
     {
       "severity": "ALERT",
       "metric": "psi",
       "subject": "income_k",
-      "value": 0.943499,
+      "value": 0.939969,
       "threshold": 0.25,
-      "message": "income_k: psi = 0.9435 (alert threshold 0.25)"
+      "message": "income_k: psi = 0.9400 (alert threshold 0.25)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "correlation_shift",
+      "subject": "income_k~tenure_months",
+      "value": 0.605368,
+      "threshold": 0.4,
+      "message": "income_k~tenure_months: correlation_shift = 0.6054 (alert threshold 0.4)",
+      "occurrences": 1
     },
     {
       "severity": "ALERT",
       "metric": "accuracy_drop",
       "subject": "model",
-      "value": 0.18,
+      "value": 0.2,
       "threshold": 0.1,
-      "message": "model: accuracy_drop = 0.1800 (alert threshold 0.1)"
+      "message": "model: accuracy_drop = 0.2000 (alert threshold 0.1)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "concept_drift",
+      "subject": "model",
+      "value": 45.37336,
+      "threshold": 5.0,
+      "message": "model: page_hinkley detected error-rate increase at labelled row 159 (statistic 45.3734 > threshold 5.0)",
+      "occurrences": 2
     },
     {
       "severity": "ALERT",
       "metric": "ks_statistic",
       "subject": "tenure_months",
-      "value": 0.228,
+      "value": 0.24,
       "threshold": 0.2,
-      "message": "tenure_months: ks_statistic = 0.2280 (alert threshold 0.2)"
+      "message": "tenure_months: ks_statistic = 0.2400 (alert threshold 0.2)",
+      "occurrences": 1
     },
     {
       "severity": "ALERT",
       "metric": "psi",
       "subject": "tenure_months",
-      "value": 0.38291,
+      "value": 0.327537,
       "threshold": 0.25,
-      "message": "tenure_months: psi = 0.3829 (alert threshold 0.25)"
+      "message": "tenure_months: psi = 0.3275 (alert threshold 0.25)",
+      "occurrences": 1
     },
     {
       "severity": "ALERT",
       "metric": "kl_divergence",
       "subject": "transactions_30d",
-      "value": 0.676551,
+      "value": 0.714628,
       "threshold": 0.5,
-      "message": "transactions_30d: kl_divergence = 0.6766 (alert threshold 0.5)"
+      "message": "transactions_30d: kl_divergence = 0.7146 (alert threshold 0.5)",
+      "occurrences": 1
     },
     {
       "severity": "ALERT",
       "metric": "ks_statistic",
       "subject": "transactions_30d",
-      "value": 0.446,
+      "value": 0.468,
       "threshold": 0.2,
-      "message": "transactions_30d: ks_statistic = 0.4460 (alert threshold 0.2)"
+      "message": "transactions_30d: ks_statistic = 0.4680 (alert threshold 0.2)",
+      "occurrences": 1
     },
     {
       "severity": "ALERT",
       "metric": "psi",
       "subject": "transactions_30d",
-      "value": 1.250792,
+      "value": 1.310653,
       "threshold": 0.25,
-      "message": "transactions_30d: psi = 1.2508 (alert threshold 0.25)"
+      "message": "transactions_30d: psi = 1.3107 (alert threshold 0.25)",
+      "occurrences": 1
     },
     {
       "severity": "WARN",
       "metric": "kl_divergence",
       "subject": "age",
-      "value": 0.407637,
+      "value": 0.347768,
       "threshold": 0.1,
-      "message": "age: kl_divergence = 0.4076 (warn threshold 0.1)"
+      "message": "age: kl_divergence = 0.3478 (warn threshold 0.1)",
+      "occurrences": 1
     },
     {
       "severity": "WARN",
       "metric": "kl_divergence",
       "subject": "channel",
-      "value": 0.166171,
+      "value": 0.191556,
       "threshold": 0.1,
-      "message": "channel: kl_divergence = 0.1662 (warn threshold 0.1)"
+      "message": "channel: kl_divergence = 0.1916 (warn threshold 0.1)",
+      "occurrences": 1
     },
     {
       "severity": "WARN",
       "metric": "kl_divergence",
       "subject": "income_k",
-      "value": 0.39649,
+      "value": 0.442283,
       "threshold": 0.1,
-      "message": "income_k: kl_divergence = 0.3965 (warn threshold 0.1)"
+      "message": "income_k: kl_divergence = 0.4423 (warn threshold 0.1)",
+      "occurrences": 1
     },
     {
       "severity": "WARN",
       "metric": "missing_rate",
       "subject": "income_k",
-      "value": 0.086,
+      "value": 0.09,
       "threshold": 0.05,
-      "message": "income_k: missing_rate = 0.0860 (warn threshold 0.05)"
+      "message": "income_k: missing_rate = 0.0900 (warn threshold 0.05)",
+      "occurrences": 1
     },
     {
       "severity": "WARN",
       "metric": "ks_statistic",
       "subject": "prediction",
-      "value": 0.128,
+      "value": 0.14,
       "threshold": 0.1,
-      "message": "prediction: ks_statistic = 0.1280 (warn threshold 0.1)"
+      "message": "prediction: ks_statistic = 0.1400 (warn threshold 0.1)",
+      "occurrences": 1
     },
     {
       "severity": "WARN",
       "metric": "kl_divergence",
       "subject": "tenure_months",
-      "value": 0.161024,
+      "value": 0.144546,
       "threshold": 0.1,
-      "message": "tenure_months: kl_divergence = 0.1610 (warn threshold 0.1)"
+      "message": "tenure_months: kl_divergence = 0.1445 (warn threshold 0.1)",
+      "occurrences": 1
     }
   ],
   "summary": {
-    "alerts": 11,
+    "alerts": 15,
     "warnings": 6,
+    "raw_alerts_before_dedup": 22,
     "status": "ALERT"
   }
 }

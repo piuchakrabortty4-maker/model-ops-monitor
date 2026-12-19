@@ -1,0 +1,204 @@
+{
+  "event": "model_monitor.alert",
+  "source": "model-ops-monitor",
+  "generated_at": "2026-12-19T09:43:32.132867+00:00",
+  "status": "ALERT",
+  "summary": {
+    "alerts": 15,
+    "warnings": 6
+  },
+  "reference_rows": 500,
+  "current_rows": 500,
+  "alerts": [
+    {
+      "severity": "ALERT",
+      "metric": "ks_statistic",
+      "subject": "age",
+      "value": 0.314,
+      "threshold": 0.2,
+      "message": "age: ks_statistic = 0.3140 (alert threshold 0.2)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "psi",
+      "subject": "age",
+      "value": 0.67039,
+      "threshold": 0.25,
+      "message": "age: psi = 0.6704 (alert threshold 0.25)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "positive_rate_ratio",
+      "subject": "channel",
+      "value": 0.588095,
+      "threshold": 0.6,
+      "message": "channel: positive_rate_ratio = 0.5881 (alert threshold 0.6, lower is worse)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "psi",
+      "subject": "channel",
+      "value": 0.394045,
+      "threshold": 0.25,
+      "message": "channel: psi = 0.3940 (alert threshold 0.25)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "slice_accuracy_gap",
+      "subject": "channel=branch",
+      "value": 0.281513,
+      "threshold": 0.2,
+      "message": "channel=branch: slice_accuracy_gap = 0.2815 (alert threshold 0.2)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "ks_statistic",
+      "subject": "income_k",
+      "value": 0.382835,
+      "threshold": 0.2,
+      "message": "income_k: ks_statistic = 0.3828 (alert threshold 0.2)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "psi",
+      "subject": "income_k",
+      "value": 0.939969,
+      "threshold": 0.25,
+      "message": "income_k: psi = 0.9400 (alert threshold 0.25)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "correlation_shift",
+      "subject": "income_k~tenure_months",
+      "value": 0.605368,
+      "threshold": 0.4,
+      "message": "income_k~tenure_months: correlation_shift = 0.6054 (alert threshold 0.4)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "accuracy_drop",
+      "subject": "model",
+      "value": 0.2,
+      "threshold": 0.1,
+      "message": "model: accuracy_drop = 0.2000 (alert threshold 0.1)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "concept_drift",
+      "subject": "model",
+      "value": 45.37336,
+      "threshold": 5.0,
+      "message": "model: page_hinkley detected error-rate increase at labelled row 159 (statistic 45.3734 > threshold 5.0)",
+      "occurrences": 2
+    },
+    {
+      "severity": "ALERT",
+      "metric": "ks_statistic",
+      "subject": "tenure_months",
+      "value": 0.24,
+      "threshold": 0.2,
+      "message": "tenure_months: ks_statistic = 0.2400 (alert threshold 0.2)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "psi",
+      "subject": "tenure_months",
+      "value": 0.327537,
+      "threshold": 0.25,
+      "message": "tenure_months: psi = 0.3275 (alert threshold 0.25)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "kl_divergence",
+      "subject": "transactions_30d",
+      "value": 0.714628,
+      "threshold": 0.5,
+      "message": "transactions_30d: kl_divergence = 0.7146 (alert threshold 0.5)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "ks_statistic",
+      "subject": "transactions_30d",
+      "value": 0.468,
+      "threshold": 0.2,
+      "message": "transactions_30d: ks_statistic = 0.4680 (alert threshold 0.2)",
+      "occurrences": 1
+    },
+    {
+      "severity": "ALERT",
+      "metric": "psi",
+      "subject": "transactions_30d",
+      "value": 1.310653,
+      "threshold": 0.25,
+      "message": "transactions_30d: psi = 1.3107 (alert threshold 0.25)",
+      "occurrences": 1
+    },
+    {
+      "severity": "WARN",
+      "metric": "kl_divergence",
+      "subject": "age",
+      "value": 0.347768,
+      "threshold": 0.1,
+      "message": "age: kl_divergence = 0.3478 (warn threshold 0.1)",
+      "occurrences": 1
+    },
+    {
+      "severity": "WARN",
+      "metric": "kl_divergence",
+      "subject": "channel",
+      "value": 0.191556,
+      "threshold": 0.1,
+      "message": "channel: kl_divergence = 0.1916 (warn threshold 0.1)",
+      "occurrences": 1
+    },
+    {
+      "severity": "WARN",
+      "metric": "kl_divergence",
+      "subject": "income_k",
+      "value": 0.442283,
+      "threshold": 0.1,
+      "message": "income_k: kl_divergence = 0.4423 (warn threshold 0.1)",
+      "occurrences": 1
+    },
+    {
+      "severity": "WARN",
+      "metric": "missing_rate",
+      "subject": "income_k",
+      "value": 0.09,
+      "threshold": 0.05,
+      "message": "income_k: missing_rate = 0.0900 (warn threshold 0.05)",
+      "occurrences": 1
+    },
+    {
+      "severity": "WARN",
+      "metric": "ks_statistic",
+      "subject": "prediction",
+      "value": 0.14,
+      "threshold": 0.1,
+      "message": "prediction: ks_statistic = 0.1400 (warn threshold 0.1)",
+      "occurrences": 1
+    },
+    {
+      "severity": "WARN",
+      "metric": "kl_divergence",
+      "subject": "tenure_months",
+      "value": 0.144546,
+      "threshold": 0.1,
+      "message": "tenure_months: kl_divergence = 0.1445 (warn threshold 0.1)",
+      "occurrences": 1
+    }
+  ],
+  "text": "[ALERT] model-ops-monitor: 15 alert(s), 6 warning(s). Top: age: ks_statistic = 0.3140 (alert threshold 0.2)"
+}
