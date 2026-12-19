@@ -1,0 +1,27 @@
+{
+    "bins": 10,
+    "label_column": "label",
+    "performance_windows": 4,
+    "prediction_column": "prediction",
+    "ranges": {
+        "age": [
+            18,
+            90
+        ]
+    },
+    "thresholds": {
+        "accuracy_drop_alert": 0.1,
+        "accuracy_drop_warn": 0.05,
+        "kl_alert": 0.5,
+        "kl_warn": 0.1,
+        "ks_alert": 0.2,
+        "ks_warn": 0.1,
+        "missing_rate_alert": 0.2,
+        "missing_rate_warn": 0.05,
+        "out_of_range_alert": 0.2,
+        "out_of_range_warn": 0.05,
+        "psi_alert": 0.25,
+        "psi_warn": 0.1
+    },
+    "timestamp_column": "timestamp"
+}
